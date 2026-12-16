@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLD VAULT — 금고 비밀번호 찾기</title>
+<style>
+:root{--gold:#d8b45a;--gold2:#f5df9a;--bg:#070707;--panel:#11110f;--muted:#8c8574;--green:#43d17a;--red:#ed5353}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 38%,#242016 0,#0b0b09 42%,#050505 100%);color:#f5f0e4;font-family:Inter,"Pretendard","Noto Sans KR",Arial,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+.app{width:min(100%,1040px);text-align:center}
+.eyebrow{letter-spacing:.38em;color:var(--gold);font-size:11px;font-weight:800;margin-bottom:9px}
+h1{font-size:clamp(28px,5vw,46px);letter-spacing:.12em;margin:0;color:#f2d78f;text-shadow:0 0 24px #c49b3d44}
+.sub{color:#aaa18e;font-size:13px;margin:12px 0 24px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px;align-items:stretch}
+.vault{position:relative;border:1px solid #8f7135;border-radius:24px;padding:clamp(18px,4vw,38px);background:linear-gradient(145deg,#29251b,#11110f 48%,#1b1811);box-shadow:0 24px 70px #000b,inset 0 0 0 5px #d1a94c12,inset 0 0 35px #d5ad4b12;transition:border-color .25s,box-shadow .25s}
+.vault:before{content:"";position:absolute;inset:9px;border:1px solid #b18a3e44;border-radius:17px;pointer-events:none}
+.vault.success{border:2px solid var(--green);box-shadow:0 0 30px #43d17a44,inset 0 0 30px #43d17a12}
+.vault.error{border:2px solid var(--red);box-shadow:0 0 25px #ed535344,inset 0 0 25px #ed535312}
+.plate{display:inline-block;color:#d9b65f;border:1px solid #a17d38;border-radius:7px;padding:7px 18px;font-size:10px;letter-spacing:.3em;margin-bottom:25px;background:#090908}
+.dials{display:flex;justify-content:center;gap:clamp(5px,1.5vw,15px);position:relative;z-index:1}
+.dial{width:clamp(43px,8vw,82px);height:142px;background:linear-gradient(90deg,#9a762f,#f2d783 18%,#c39a43 50%,#f1d27b 82%,#8e6b2c);border:1px solid #f8e2a1;border-radius:10px;padding:5px;box-shadow:0 7px 18px #0009,inset 0 0 8px #fff6;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.dial .neighbor{font-size:16px;color:#3c2c0c;opacity:.52;height:22px;line-height:22px;user-select:none}
+.digit-window{width:100%;height:65px;border-radius:5px;background:linear-gradient(180deg,#171612,#050505 48%,#171612);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 12px #000;overflow:hidden;position:relative}
+.digit-window:before,.digit-window:after{content:"";position:absolute;left:0;right:0;height:1px;background:#d8b45a66}
+.digit-window:before{top:5px}.digit-window:after{bottom:5px}
+.digit{font-family:Georgia,serif;font-size:clamp(37px,6vw,57px);font-weight:700;color:#080807;text-shadow:0 1px 0 #ffe9a6,0 0 1px #fff;line-height:1;transition:transform .13s}
+.dial-controls{display:flex;justify-content:space-between;width:100%;padding:0 3px}
+.dial-controls button{border:0;background:transparent;color:#3a2a0b;font-size:18px;font-weight:900;cursor:pointer;width:28px;height:22px;line-height:18px}
+.dial-controls button:hover{color:#fff2c0}
+.ping-row{display:flex;justify-content:center;gap:clamp(5px,1.5vw,15px);margin:17px 0 0}
+.ping{width:clamp(43px,8vw,82px);font-size:11px;color:#b9a77b;font-variant-numeric:tabular-nums}
+.ping strong{color:#f0d58d;font-size:13px;font-weight:700}
+.ping small{display:block;color:#746b59;font-size:9px;letter-spacing:.08em;margin-top:2px}
+.controls{display:flex;justify-content:center;gap:12px;margin-top:27px;position:relative;z-index:1;flex-wrap:wrap}
+.action{border:1px solid var(--gold);border-radius:8px;background:linear-gradient(180deg,#e5c574,#a77d2e);color:#171207;font-weight:900;letter-spacing:.1em;padding:14px 30px;min-width:190px;cursor:pointer;box-shadow:0 5px 18px #c99e3c30;transition:transform .15s,filter .15s}
+.action:hover{filter:brightness(1.12);transform:translateY(-2px)}
+.action:active{transform:translateY(1px)}
+.secondary{background:#15140f;color:#d9bd78;border:1px solid #69552e;min-width:110px;box-shadow:none}
+.message{min-height:24px;margin-top:17px;font-size:13px;color:#b7a77f;letter-spacing:.04em;position:relative;z-index:1}
+.timer-card{border:1px solid #6c542b;border-radius:20px;background:linear-gradient(160deg,#19170f,#0d0d0c);padding:24px 15px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 15px 40px #0008}
+.timer-label{color:#aa9564;font-size:10px;letter-spacing:.25em;font-weight:800}
+.timer{font-family:Georgia,serif;font-size:48px;color:#f0d58d;font-variant-numeric:tabular-nums;margin:13px 0 8px;text-shadow:0 0 20px #d6aa4c44}
+.timer.urgent{color:#ff7777;animation:pulse .8s infinite}
+.timer-note{color:#746c5b;font-size:11px;line-height:1.6}
+.status-lock{width:68px;height:68px;border:2px solid #a17e3b;border-radius:50%;margin:24px auto 8px;display:grid;place-items:center;color:#d8b45a;font-size:28px;transition:transform .6s,border-color .3s,color .3s}
+.success .status-lock{transform:rotate(-35deg) scale(1.08);border-color:var(--green);color:var(--green);animation:unlock .7s ease}
+.timer-reset{margin-top:19px;border:1px solid #554626;background:transparent;color:#b9a16b;border-radius:6px;padding:8px 12px;font-size:11px;cursor:pointer}
+.hint{color:#817967;font-size:11px;line-height:1.7;margin:19px auto 0;max-width:680px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#c6a04d}.dot.hot{background:#5fd88a}
+.footer{position:fixed;right:13px;bottom:10px;font-size:10px;color:#746d5e;letter-spacing:.05em}
+.footer span{color:#d8b45a}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes unlock{0%{transform:rotate(0) scale(1)}45%{transform:rotate(-65deg) scale(1.2)}100%{transform:rotate(-35deg) scale(1.08)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.vault.error{animation:shake .25s}
+@media(max-width:700px){body{padding:16px}.layout{grid-template-columns:1fr}.timer-card{order:-1;flex-direction:row;gap:15px;padding:10px 18px}.timer{font-size:34px;margin:0}.timer-note{display:none}.status-lock{display:none}.timer-reset{margin:0}.vault{padding:22px 10px}.dial{height:124px}.digit-window{height:57px}.plate{margin-bottom:18px}}
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="eyebrow">SECURITY CHALLENGE · 01</div>
+  <h1>GOLD VAULT</h1>
+  <p class="sub">제한 시간 안에 6자리 비밀번호를 입력하고 금고를 열어라.</p>
+  <div class="layout">
+    <section class="vault" id="vault">
+      <div class="plate">PRIVATE SECURITY VAULT</div>
+      <div class="dials" id="dials"></div>
+      <div class="ping-row" id="pings"></div>
+      <div class="status-lock" id="lock">▣</div>
+      <div class="controls">
+        <button class="action" id="submit">금고 맞추기</button>
+        <button class="action secondary" id="reset">초기화</button>
+      </div>
+      <div class="message" id="message" aria-live="polite">비밀번호를 입력하고 금고 맞추기를 눌러주세요.</div>
+    </section>
+    <aside class="timer-card">
+      <div>
+        <div class="timer-label">TIME LIMIT</div>
+        <div class="timer" id="timer">01:00</div>
+        <div class="timer-note">제한 시간 안에<br>비밀번호를 입력하세요.</div>
+      </div>
+      <button class="timer-reset" id="timerReset">시간 다시 시작</button>
+    </aside>
+  </div>
+  <p class="hint">숫자는 ▲ ▼ 버튼으로 한 칸씩 변경할 수 있어요. 6자리를 모두 입력한 뒤 금고 맞추기를 누르세요.</p>
+</main>
+<div class="footer"><span>●</span> ms PING</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const dialsEl = $('dials'), pingsEl = $('pings'), vault = $('vault');
+  let code = [], values = Array(6).fill(0), pingValues = Array(6).fill(86);
+  let timeLeft = 60, interval = null, pingInterval = null, ended = false, locked = false;
+
+  function randomCode(previous=[]){
+    let next;
+    do { next=Array.from({length:6},()=>Math.floor(Math.random()*10)); }
+    while(previous.length===6 && next.every((n,i)=>n===previous[i]));
+    return next;
+  }
+  function formatTime(s){return `00:${String(s).padStart(2,'0')}`;}
+  function render(){
+    dialsEl.innerHTML=''; pingsEl.innerHTML='';
+    for(let i=0;i<6;i++){
+      const dial=document.createElement('div'); dial.className='dial';
+      const up=(values[i]+9)%10, down=(values[i]+1)%10;
+      dial.innerHTML=`<div class="neighbor">${up}</div>
+        <div class="digit-window"><div class="digit">${values[i]}</div></div>
+        <div class="dial-controls"><button type="button" aria-label="${i+1}번째 숫자 내리기" data-i="${i}" data-d="-1">▼</button><button type="button" aria-label="${i+1}번째 숫자 올리기" data-i="${i}" data-d="1">▲</button></div>
+        <div class="neighbor">${down}</div>`;
+      dialsEl.appendChild(dial);
+      const ping=document.createElement('div'); ping.className='ping';
+      ping.innerHTML=`<strong>${pingValues[i]} ms</strong><small>LOCK ${String(i+1).padStart(2,'0')}</small>`;
+      pingsEl.appendChild(ping);
+    }
+  }
+  function updatePings(){
+    if(ended) return;
+    pingValues=values.map((v,i)=>{
+      const target=v===code[i];
+      return target ? 120+Math.floor(Math.random()*11) : 80+Math.floor(Math.random()*11);
+    });
+    [...pingsEl.children].forEach((el,i)=>{
+      el.innerHTML=`<strong>${pingValues[i]} ms</strong><small>LOCK ${String(i+1).padStart(2,'0')}</small>`;
+    });
+  }
+  function startTimer(){
+    clearInterval(interval); timeLeft=60; $('timer').textContent=formatTime(timeLeft);
+    $('timer').classList.remove('urgent');
+    interval=setInterval(()=>{
+      if(ended){clearInterval(interval);return;}
+      timeLeft--; $('timer').textContent=formatTime(timeLeft);
+      if(timeLeft<=10) $('timer').classList.add('urgent');
+      if(timeLeft<=0){clearInterval(interval);ended=true;$('message').textContent='시간 초과! 초기화를 눌러 다시 도전하세요.'; $('message').style.color='var(--red)';}
+    },1000);
+  }
+  function reset(){
+    code=randomCode(code); values=Array(6).fill(0); ended=false; locked=false;
+    vault.classList.remove('success','error'); $('lock').textContent='▣';
+    $('message').textContent='비밀번호를 입력하고 금고 맞추기를 눌러주세요.'; $('message').style.color='';
+    startTimer(); render(); updatePings();
+  }
+  dialsEl.addEventListener('click',e=>{
+    const b=e.target.closest('button[data-i]'); if(!b||ended||locked)return;
+    const i=Number(b.dataset.i), d=Number(b.dataset.d);
+    values[i]=(values[i]+d+10)%10; render(); updatePings();
+  });
+  $('submit').addEventListener('click',()=>{
+    if(ended||locked)return;
+    if(values.every((v,i)=>v===code[i])){
+      locked=true; ended=true; clearInterval(interval); vault.classList.remove('error'); vault.classList.add('success');
+      $('lock').textContent='🔓'; $('message').textContent='금고 잠금 해제 성공! 축하합니다.'; $('message').style.color='var(--green)';
+    }else{
+      vault.classList.remove('error'); void vault.offsetWidth; vault.classList.add('error');
+      $('message').textContent='비밀번호가 일치하지 않습니다. 다시 시도하세요.'; $('message').style.color='var(--red)';
+      setTimeout(()=>vault.classList.remove('error'),650);
+    }
+  });
+  $('reset').addEventListener('click',reset);
+  $('timerReset').addEventListener('click',()=>{if(!ended){startTimer();}});
+  pingInterval=setInterval(updatePings,450);
+  reset();
+})();
+</script>
+</body>
+</html>
